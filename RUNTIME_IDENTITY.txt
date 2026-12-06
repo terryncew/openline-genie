@@ -1,0 +1,4 @@
+distribution-intent: openline-r6-verified-records-cli-private
+base: independently checked 754-path R6 assembly
+scope: exact 25-path runtime projection plus install and notice material
+version-policy: separate private artifact, no GitHub tag or public release; never masquerade as RC5

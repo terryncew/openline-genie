@@ -1,0 +1,14 @@
+#!/bin/bash
+set -eu
+d=$(cd "$(dirname "$0")" && pwd)
+deps=/opt/codex/runtimes/codex-primary-runtime/dependencies
+root=$d/source-r4
+exec /usr/bin/unshare --user --map-current-user --net /usr/bin/bwrap \
+ --unshare-pid --unshare-ipc --unshare-uts --die-with-parent --new-session --clearenv \
+ --ro-bind /usr /usr --symlink usr/lib64 /lib64 --symlink usr/lib /lib --symlink usr/bin /bin \
+ --ro-bind "$deps/python" "$deps/python" --ro-bind "$deps/node" "$deps/node" \
+ --tmpfs /tmp --ro-bind "$d/browser" "$d/browser" --ro-bind "$d/env" "$d/env" --ro-bind "$d/models" "$d/models" --ro-bind "$root" "$root" \
+ --ro-bind "$d/contracts" "$d/contracts" --proc /proc --dev /dev --bind "$d/trial" "$d/trial" --ro-bind "$d/harness" "$d/harness" \
+ --setenv HOME "$d/trial" --setenv PATH "$deps/node/bin:/usr/bin:/bin" \
+ --setenv PLAYWRIGHT_BROWSERS_PATH "$d/browser" --setenv R3_SOURCE_LABEL source-r4 --setenv PYTHONPATH "$root" --setenv PYTHONDONTWRITEBYTECODE 1 --setenv OPENBLAS_NUM_THREADS 1 \
+ --chdir "$d/trial" /usr/bin/timeout --kill-after=5s "${1:?duration}" "$d/env/bin/python" "${@:2}"
